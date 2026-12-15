@@ -10,3 +10,17 @@ describe("GET /health", () => {
     expect(response.body).toEqual({ status: "ok" });
   });
 });
+
+describe("Cabeçalhos de segurança", () => {
+  it("não expõe que o servidor usa Express", async () => {
+    const response = await request(app).get("/health");
+
+    expect(response.headers["x-powered-by"]).toBeUndefined();
+  });
+
+  it("impede o navegador de adivinhar o tipo do conteúdo", async () => {
+    const response = await request(app).get("/health");
+
+    expect(response.headers["x-content-type-options"]).toBe("nosniff");
+  });
+});

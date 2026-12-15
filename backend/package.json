@@ -3,10 +3,12 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": {
-    "build": "tsc",
-    "start": "node dist/server.js"
-  },
+ "scripts": {
+  "build": "tsc -p tsconfig.build.json",
+  "start": "node dist/server.js",
+  "test": "jest",
+  "typecheck": "tsc --noEmit"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",

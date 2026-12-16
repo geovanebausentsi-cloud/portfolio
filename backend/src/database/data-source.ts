@@ -2,6 +2,7 @@ import path from "node:path";
 import { DataSource } from "typeorm";
 import { env } from "../config/env";
 import { Project } from "../entities/Project";
+import { Session } from "../entities/Session";
 import { User } from "../entities/User";
 
 export const AppDataSource = new DataSource({
@@ -13,6 +14,6 @@ export const AppDataSource = new DataSource({
   database: env.db.name,
   synchronize: false,
   logging: false,
-  entities: [Project, User],
+  entities: [Project, User, Session],
   migrations: [path.join(__dirname, "migrations", "*.js")],
 });

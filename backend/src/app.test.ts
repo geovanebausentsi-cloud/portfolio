@@ -1,20 +1,56 @@
-import { describe, it, expect } from "@jest/globals";
+import { beforeAll, describe, expect, it } from "@jest/globals";
+import type { Express } from "express";
 import request from "supertest";
 import { createApp } from "./app";
+import { AuthService } from "./modules/auth/auth.service";
 import { ProjectService } from "./modules/projects/project.service";
+import { hashPassword } from "./shared/password";
+import {
+  InMemorySessionRepository,
+  InMemoryUserRepository,
+} from "./test-utils/auth.fixtures";
 import {
   InMemoryProjectRepository,
   makeProject,
 } from "./test-utils/project.fixtures";
 
-const app = createApp({
-  projectService: new ProjectService(
-    new InMemoryProjectRepository([
-      makeProject({ id: 1, slug: "portfolio-de-arte", isPublished: true }),
-      makeProject({ id: 2, slug: "rascunho", isPublished: false }),
-    ]),
-  ),
+const EMAIL = "admin@exemplo.com";
+const PASSWORD = "Senha!Forte123";
+
+let passwordHash: string;
+let app: Express;
+let token: string;
+
+function buildApp(loginAttemptsLimit: number): Express {
+  return createApp({
+    projectService: new ProjectService(
+      new InMemoryProjectRepository([
+        makeProject({ id: 1, slug: "portfolio-de-arte", isPublished: true }),
+        makeProject({ id: 2, slug: "rascunho", isPublished: false }),
+      ]),
+    ),
+    authService: new AuthService(
+      new InMemoryUserRepository([{ id: 1, email: EMAIL, passwordHash }]),
+      new InMemorySessionRepository(),
+    ),
+    loginAttemptsLimit,
+  });
+}
+
+beforeAll(async () => {
+  passwordHash = await hashPassword(PASSWORD);
+  app = buildApp(100);
+
+  const response = await request(app)
+    .post("/api/auth/login")
+    .send({ email: EMAIL, password: PASSWORD });
+
+  token = response.body.token;
 });
+
+function auth() {
+  return { Authorization: `Bearer ${token}` };
+}
 
 describe("GET /health", () => {
   it("responde com status ok", async () => {
@@ -39,8 +75,73 @@ describe("Cabeçalhos de segurança", () => {
   });
 });
 
+describe("POST /api/auth/login", () => {
+  it("responde 200 com o token quando os dados estão certos", async () => {
+    const response = await request(app)
+      .post("/api/auth/login")
+      .send({ email: EMAIL, password: PASSWORD });
+
+    expect(response.status).toBe(200);
+    expect(typeof response.body.token).toBe("string");
+    expect(response.body.expiresAt).toBeDefined();
+  });
+
+  it("responde 401 com mensagem genérica quando a senha está errada", async () => {
+    const response = await request(app)
+      .post("/api/auth/login")
+      .send({ email: EMAIL, password: "senha-errada" });
+
+    expect(response.status).toBe(401);
+    expect(response.body.message).toBe("E-mail ou senha inválidos.");
+  });
+
+  it("responde 400 quando faltam dados", async () => {
+    const response = await request(app).post("/api/auth/login").send({});
+
+    expect(response.status).toBe(400);
+  });
+
+  it("bloqueia com 429 depois de muitas tentativas erradas", async () => {
+    const limitedApp = buildApp(2);
+    const wrongLogin = () =>
+      request(limitedApp)
+        .post("/api/auth/login")
+        .send({ email: EMAIL, password: "senha-errada" });
+
+    await wrongLogin();
+    await wrongLogin();
+    const response = await wrongLogin();
+
+    expect(response.status).toBe(429);
+  });
+});
+
+describe("POST /api/auth/logout", () => {
+  it("encerra a sessão e o token para de funcionar", async () => {
+    const login = await request(app)
+      .post("/api/auth/login")
+      .send({ email: EMAIL, password: PASSWORD });
+    const sessionToken = login.body.token;
+
+    const logout = await request(app)
+      .post("/api/auth/logout")
+      .set("Authorization", `Bearer ${sessionToken}`);
+    const afterLogout = await request(app)
+      .post("/api/projects")
+      .set("Authorization", `Bearer ${sessionToken}`)
+      .send({
+        title: "Depois do logout",
+        slug: "depois-do-logout",
+        description: "Não deveria ser criado",
+      });
+
+    expect(logout.status).toBe(204);
+    expect(afterLogout.status).toBe(401);
+  });
+});
+
 describe("GET /api/projects", () => {
-  it("lista os projetos publicados", async () => {
+  it("lista os projetos publicados sem precisar de login", async () => {
     const response = await request(app).get("/api/projects");
 
     expect(response.status).toBe(200);
@@ -71,12 +172,38 @@ describe("GET /api/projects/:slug", () => {
 });
 
 describe("POST /api/projects", () => {
-  it("cadastra um projeto e responde 201", async () => {
+  it("responde 401 sem token", async () => {
     const response = await request(app).post("/api/projects").send({
-      title: "Novo projeto",
-      slug: "novo-projeto",
-      description: "Descrição do novo projeto",
+      title: "Sem login",
+      slug: "sem-login",
+      description: "Tentando cadastrar sem login",
     });
+
+    expect(response.status).toBe(401);
+  });
+
+  it("responde 401 com token inválido", async () => {
+    const response = await request(app)
+      .post("/api/projects")
+      .set("Authorization", "Bearer token-falso")
+      .send({
+        title: "Token falso",
+        slug: "token-falso",
+        description: "Tentando com token falso",
+      });
+
+    expect(response.status).toBe(401);
+  });
+
+  it("cadastra um projeto e responde 201", async () => {
+    const response = await request(app)
+      .post("/api/projects")
+      .set(auth())
+      .send({
+        title: "Novo projeto",
+        slug: "novo-projeto",
+        description: "Descrição do novo projeto",
+      });
 
     expect(response.status).toBe(201);
     expect(response.body.slug).toBe("novo-projeto");
@@ -84,21 +211,24 @@ describe("POST /api/projects", () => {
   });
 
   it("responde 400 quando os dados são inválidos", async () => {
-    const response = await request(app).post("/api/projects").send({
-      title: "Oi",
-      slug: "Slug Inválido",
-    });
+    const response = await request(app)
+      .post("/api/projects")
+      .set(auth())
+      .send({ title: "Oi", slug: "Slug Inválido" });
 
     expect(response.status).toBe(400);
     expect(response.body.errors).toHaveProperty("slug");
   });
 
   it("responde 409 quando o slug já existe", async () => {
-    const response = await request(app).post("/api/projects").send({
-      title: "Outro portfólio",
-      slug: "portfolio-de-arte",
-      description: "Tentando repetir o slug",
-    });
+    const response = await request(app)
+      .post("/api/projects")
+      .set(auth())
+      .send({
+        title: "Outro portfólio",
+        slug: "portfolio-de-arte",
+        description: "Tentando repetir o slug",
+      });
 
     expect(response.status).toBe(409);
   });
@@ -108,6 +238,7 @@ describe("PATCH /api/projects/:id", () => {
   it("edita o projeto e responde 200", async () => {
     const response = await request(app)
       .patch("/api/projects/2")
+      .set(auth())
       .send({ title: "Rascunho editado" });
 
     expect(response.status).toBe(200);
@@ -118,6 +249,7 @@ describe("PATCH /api/projects/:id", () => {
   it("responde 404 quando o projeto não existe", async () => {
     const response = await request(app)
       .patch("/api/projects/999")
+      .set(auth())
       .send({ title: "Não existe" });
 
     expect(response.status).toBe(404);
@@ -126,6 +258,7 @@ describe("PATCH /api/projects/:id", () => {
   it("responde 400 quando o id é inválido", async () => {
     const response = await request(app)
       .patch("/api/projects/abc")
+      .set(auth())
       .send({ title: "Id inválido" });
 
     expect(response.status).toBe(400);
@@ -134,6 +267,7 @@ describe("PATCH /api/projects/:id", () => {
   it("responde 409 ao trocar para um slug que já existe", async () => {
     const response = await request(app)
       .patch("/api/projects/2")
+      .set(auth())
       .send({ slug: "portfolio-de-arte" });
 
     expect(response.status).toBe(409);
@@ -142,27 +276,34 @@ describe("PATCH /api/projects/:id", () => {
 
 describe("DELETE /api/projects/:id", () => {
   it("apaga o projeto e responde 204", async () => {
-    const created = await request(app).post("/api/projects").send({
-      title: "Projeto para apagar",
-      slug: "projeto-para-apagar",
-      description: "Esse projeto será apagado no teste",
-    });
+    const created = await request(app)
+      .post("/api/projects")
+      .set(auth())
+      .send({
+        title: "Projeto para apagar",
+        slug: "projeto-para-apagar",
+        description: "Esse projeto será apagado no teste",
+      });
 
-    const response = await request(app).delete(
-      `/api/projects/${created.body.id}`,
-    );
+    const response = await request(app)
+      .delete(`/api/projects/${created.body.id}`)
+      .set(auth());
 
     expect(response.status).toBe(204);
   });
 
   it("responde 404 quando o projeto não existe", async () => {
-    const response = await request(app).delete("/api/projects/999");
+    const response = await request(app)
+      .delete("/api/projects/999")
+      .set(auth());
 
     expect(response.status).toBe(404);
   });
 
   it("responde 400 quando o id é inválido", async () => {
-    const response = await request(app).delete("/api/projects/abc");
+    const response = await request(app)
+      .delete("/api/projects/abc")
+      .set(auth());
 
     expect(response.status).toBe(400);
   });

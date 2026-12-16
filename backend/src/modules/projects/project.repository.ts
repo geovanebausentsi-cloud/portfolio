@@ -8,6 +8,7 @@ export interface ProjectRepository {
   findBySlug(slug: string): Promise<Project | null>;
   create(input: CreateProjectInput): Promise<Project>;
   save(project: Project): Promise<Project>;
+  remove(project: Project): Promise<void>;
 }
 
 export class TypeOrmProjectRepository implements ProjectRepository {
@@ -35,5 +36,9 @@ export class TypeOrmProjectRepository implements ProjectRepository {
 
   save(project: Project): Promise<Project> {
     return this.repository.save(project);
+  }
+
+  async remove(project: Project): Promise<void> {
+    await this.repository.remove(project);
   }
 }

@@ -31,4 +31,10 @@ export class ProjectController {
     const project = await this.service.update(id, input);
     res.json(project);
   };
+
+  remove = async (req: Request<{ id: string }>, res: Response) => {
+    const { id } = idParamSchema.parse(req.params);
+    await this.service.remove(id);
+    res.status(204).send();
+  };
 }

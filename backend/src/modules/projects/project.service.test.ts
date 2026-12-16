@@ -113,4 +113,19 @@ describe("ProjectService", () => {
       ConflictError,
     );
   });
+
+  it("apaga um projeto existente", async () => {
+    const repository = new InMemoryProjectRepository([makeProject({ id: 1 })]);
+    const service = new ProjectService(repository);
+
+    await service.remove(1);
+
+    expect(await repository.findById(1)).toBeNull();
+  });
+
+  it("não apaga projeto que não existe", async () => {
+    const service = new ProjectService(new InMemoryProjectRepository());
+
+    await expect(service.remove(99)).rejects.toThrow(NotFoundError);
+  });
 });

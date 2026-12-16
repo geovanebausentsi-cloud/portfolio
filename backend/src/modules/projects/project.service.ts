@@ -30,11 +30,7 @@ export class ProjectService {
   }
 
   async update(id: number, input: UpdateProjectInput): Promise<Project> {
-    const project = await this.projects.findById(id);
-
-    if (!project) {
-      throw new NotFoundError("Projeto não encontrado.");
-    }
+    const project = await this.findByIdOrFail(id);
 
     if (input.slug && input.slug !== project.slug) {
       await this.ensureSlugIsAvailable(input.slug);
@@ -43,6 +39,22 @@ export class ProjectService {
     Object.assign(project, input);
 
     return this.projects.save(project);
+  }
+
+  async remove(id: number): Promise<void> {
+    const project = await this.findByIdOrFail(id);
+
+    await this.projects.remove(project);
+  }
+
+  private async findByIdOrFail(id: number): Promise<Project> {
+    const project = await this.projects.findById(id);
+
+    if (!project) {
+      throw new NotFoundError("Projeto não encontrado.");
+    }
+
+    return project;
   }
 
   private async ensureSlugIsAvailable(slug: string): Promise<void> {

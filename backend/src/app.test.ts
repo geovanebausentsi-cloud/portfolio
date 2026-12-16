@@ -139,3 +139,31 @@ describe("PATCH /api/projects/:id", () => {
     expect(response.status).toBe(409);
   });
 });
+
+describe("DELETE /api/projects/:id", () => {
+  it("apaga o projeto e responde 204", async () => {
+    const created = await request(app).post("/api/projects").send({
+      title: "Projeto para apagar",
+      slug: "projeto-para-apagar",
+      description: "Esse projeto será apagado no teste",
+    });
+
+    const response = await request(app).delete(
+      `/api/projects/${created.body.id}`,
+    );
+
+    expect(response.status).toBe(204);
+  });
+
+  it("responde 404 quando o projeto não existe", async () => {
+    const response = await request(app).delete("/api/projects/999");
+
+    expect(response.status).toBe(404);
+  });
+
+  it("responde 400 quando o id é inválido", async () => {
+    const response = await request(app).delete("/api/projects/abc");
+
+    expect(response.status).toBe(400);
+  });
+});

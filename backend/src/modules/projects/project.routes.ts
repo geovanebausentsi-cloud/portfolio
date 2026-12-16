@@ -10,6 +10,7 @@ export function createProjectRouter(service: ProjectService): Router {
   router.get("/:slug", controller.getBySlug);
   router.post("/", controller.create);
   router.patch("/:id", controller.update);
+  router.delete("/:id", controller.remove);
 
   return router;
 }

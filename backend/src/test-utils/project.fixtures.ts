@@ -33,7 +33,7 @@ export class InMemoryProjectRepository implements ProjectRepository {
   }
 
   async create(input: CreateProjectInput): Promise<Project> {
-    const project = makeProject({ ...input, id: this.projects.length + 1 });
+    const project = makeProject({ ...input, id: this.nextId() });
     this.projects.push(project);
     return project;
   }
@@ -48,5 +48,18 @@ export class InMemoryProjectRepository implements ProjectRepository {
     }
 
     return project;
+  }
+
+  async remove(project: Project): Promise<void> {
+    const index = this.projects.findIndex((item) => item.id === project.id);
+
+    if (index >= 0) {
+      this.projects.splice(index, 1);
+    }
+  }
+
+  private nextId(): number {
+    const ids = this.projects.map((project) => project.id);
+    return Math.max(0, ...ids) + 1;
   }
 }

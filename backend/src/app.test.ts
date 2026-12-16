@@ -1,25 +1,18 @@
 import { describe, it, expect } from "@jest/globals";
 import request from "supertest";
 import { createApp } from "./app";
-import type { Project } from "./entities/Project";
 import { ProjectService } from "./modules/projects/project.service";
-
-const publishedProject: Project = {
-  id: 1,
-  title: "Portfólio de arte",
-  slug: "portfolio-de-arte",
-  description: "Site de portfólio para uma artista",
-  repositoryUrl: null,
-  liveUrl: null,
-  isPublished: true,
-  createdAt: new Date("2026-01-01"),
-  updatedAt: new Date("2026-01-01"),
-};
+import {
+  InMemoryProjectRepository,
+  makeProject,
+} from "./test-utils/project.fixtures";
 
 const app = createApp({
-  projectService: new ProjectService({
-    findPublished: async () => [publishedProject],
-  }),
+  projectService: new ProjectService(
+    new InMemoryProjectRepository([
+      makeProject({ slug: "portfolio-de-arte", isPublished: true }),
+    ]),
+  ),
 });
 
 describe("GET /health", () => {

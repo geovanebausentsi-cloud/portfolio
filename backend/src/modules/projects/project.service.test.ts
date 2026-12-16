@@ -1,30 +1,10 @@
 import { describe, it, expect } from "@jest/globals";
-import type { Project } from "../../entities/Project";
-import type { ProjectRepository } from "./project.repository";
+import { ConflictError } from "../../shared/errors";
+import {
+  InMemoryProjectRepository,
+  makeProject,
+} from "../../test-utils/project.fixtures";
 import { ProjectService } from "./project.service";
-
-function makeProject(overrides: Partial<Project> = {}): Project {
-  return {
-    id: 1,
-    title: "Projeto de teste",
-    slug: "projeto-de-teste",
-    description: "Descrição de teste",
-    repositoryUrl: null,
-    liveUrl: null,
-    isPublished: true,
-    createdAt: new Date("2026-01-01"),
-    updatedAt: new Date("2026-01-01"),
-    ...overrides,
-  };
-}
-
-class InMemoryProjectRepository implements ProjectRepository {
-  constructor(private readonly projects: Project[]) {}
-
-  async findPublished(): Promise<Project[]> {
-    return this.projects.filter((project) => project.isPublished);
-  }
-}
 
 describe("ProjectService", () => {
   it("lista apenas os projetos publicados", async () => {
@@ -38,5 +18,39 @@ describe("ProjectService", () => {
 
     expect(projects).toHaveLength(1);
     expect(projects[0]?.slug).toBe("publicado");
+  });
+
+  it("cadastra um projeto novo", async () => {
+    const service = new ProjectService(new InMemoryProjectRepository());
+
+    const project = await service.create({
+      title: "Portfólio de arte",
+      slug: "portfolio-de-arte",
+      description: "Site de portfólio para uma artista",
+      repositoryUrl: null,
+      liveUrl: null,
+      isPublished: false,
+    });
+
+    expect(project.id).toBe(1);
+    expect(project.slug).toBe("portfolio-de-arte");
+  });
+
+  it("não cadastra projeto com slug repetido", async () => {
+    const repository = new InMemoryProjectRepository([
+      makeProject({ slug: "portfolio-de-arte" }),
+    ]);
+    const service = new ProjectService(repository);
+
+    await expect(
+      service.create({
+        title: "Outro projeto",
+        slug: "portfolio-de-arte",
+        description: "Tentando usar o mesmo slug",
+        repositoryUrl: null,
+        liveUrl: null,
+        isPublished: false,
+      }),
+    ).rejects.toThrow(ConflictError);
   });
 });

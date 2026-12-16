@@ -1,9 +1,14 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { DataSource } from "typeorm";
 import { env } from "../config/env";
 import { Project } from "../entities/Project";
 import { Session } from "../entities/Session";
 import { User } from "../entities/User";
+
+const serverPublicKey = env.db.publicKeyPath
+  ? readFileSync(env.db.publicKeyPath, "utf8")
+  : undefined;
 
 export const AppDataSource = new DataSource({
   type: "mysql",
@@ -16,4 +21,5 @@ export const AppDataSource = new DataSource({
   logging: false,
   entities: [Project, User, Session],
   migrations: [path.join(__dirname, "migrations", "*.js")],
+  extra: serverPublicKey ? { serverPublicKey } : {},
 });

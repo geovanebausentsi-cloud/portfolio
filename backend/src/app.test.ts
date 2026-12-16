@@ -16,6 +16,7 @@ import {
 
 const EMAIL = "admin@exemplo.com";
 const PASSWORD = "Senha!Forte123";
+const FRONTEND_ORIGIN = "http://localhost:3000";
 
 let passwordHash: string;
 let app: Express;
@@ -33,6 +34,7 @@ function buildApp(loginAttemptsLimit: number): Express {
       new InMemoryUserRepository([{ id: 1, email: EMAIL, passwordHash }]),
       new InMemorySessionRepository(),
     ),
+    corsOrigins: [FRONTEND_ORIGIN],
     loginAttemptsLimit,
   });
 }
@@ -72,6 +74,40 @@ describe("Cabeçalhos de segurança", () => {
     const response = await request(app).get("/health");
 
     expect(response.headers["x-content-type-options"]).toBe("nosniff");
+  });
+});
+
+describe("CORS", () => {
+  it("libera a origem do front-end", async () => {
+    const response = await request(app)
+      .get("/api/projects")
+      .set("Origin", FRONTEND_ORIGIN);
+
+    expect(response.headers["access-control-allow-origin"]).toBe(
+      FRONTEND_ORIGIN,
+    );
+  });
+
+  it("não libera outras origens", async () => {
+    const response = await request(app)
+      .get("/api/projects")
+      .set("Origin", "https://site-malicioso.com");
+
+    expect(response.headers["access-control-allow-origin"]).toBeUndefined();
+  });
+
+  it("responde ao preflight de PATCH com o token", async () => {
+    const response = await request(app)
+      .options("/api/projects/1")
+      .set("Origin", FRONTEND_ORIGIN)
+      .set("Access-Control-Request-Method", "PATCH")
+      .set("Access-Control-Request-Headers", "authorization,content-type");
+
+    expect(response.status).toBe(204);
+    expect(response.headers["access-control-allow-methods"]).toContain("PATCH");
+    expect(response.headers["access-control-allow-headers"]).toContain(
+      "Authorization",
+    );
   });
 });
 

@@ -25,7 +25,11 @@ async function bootstrap() {
       new TypeOrmUserRepository(AppDataSource.getRepository(User)),
       new TypeOrmSessionRepository(AppDataSource.getRepository(Session)),
     );
-    const app = createApp({ projectService, authService });
+    const app = createApp({
+      projectService,
+      authService,
+      corsOrigins: env.corsOrigins,
+    });
 
     app.listen(env.port, () => {
       console.log(`Servidor rodando em http://localhost:${env.port}`);

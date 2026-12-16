@@ -1,3 +1,4 @@
+import cors from "cors";
 import express, { type Express } from "express";
 import helmet from "helmet";
 import { createAuthMiddleware } from "./modules/auth/auth.middleware";
@@ -10,18 +11,28 @@ import { errorHandler } from "./shared/error-handler";
 export interface AppDependencies {
   projectService: ProjectService;
   authService: AuthService;
+  corsOrigins: string[];
   loginAttemptsLimit?: number;
 }
 
 export function createApp({
   projectService,
   authService,
+  corsOrigins,
   loginAttemptsLimit = 5,
 }: AppDependencies): Express {
   const app = express();
 
   app.use(helmet());
   app.disable("x-powered-by");
+  app.use(
+    cors({
+      origin: corsOrigins,
+      methods: ["GET", "POST", "PATCH", "DELETE"],
+      allowedHeaders: ["Content-Type", "Authorization"],
+      maxAge: 600,
+    }),
+  );
   app.use(express.json());
 
   app.get("/health", (_req, res) => {

@@ -10,7 +10,8 @@ import {
 const app = createApp({
   projectService: new ProjectService(
     new InMemoryProjectRepository([
-      makeProject({ slug: "portfolio-de-arte", isPublished: true }),
+      makeProject({ id: 1, slug: "portfolio-de-arte", isPublished: true }),
+      makeProject({ id: 2, slug: "rascunho", isPublished: false }),
     ]),
   ),
 });
@@ -45,6 +46,27 @@ describe("GET /api/projects", () => {
     expect(response.status).toBe(200);
     expect(response.body).toHaveLength(1);
     expect(response.body[0].slug).toBe("portfolio-de-arte");
+  });
+});
+
+describe("GET /api/projects/:slug", () => {
+  it("retorna o projeto publicado", async () => {
+    const response = await request(app).get("/api/projects/portfolio-de-arte");
+
+    expect(response.status).toBe(200);
+    expect(response.body.slug).toBe("portfolio-de-arte");
+  });
+
+  it("responde 404 para rascunhos", async () => {
+    const response = await request(app).get("/api/projects/rascunho");
+
+    expect(response.status).toBe(404);
+  });
+
+  it("responde 404 para slug que não existe", async () => {
+    const response = await request(app).get("/api/projects/nao-existe");
+
+    expect(response.status).toBe(404);
   });
 });
 

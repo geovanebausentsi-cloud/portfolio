@@ -1,5 +1,5 @@
 import { describe, it, expect } from "@jest/globals";
-import { ConflictError } from "../../shared/errors";
+import { ConflictError, NotFoundError } from "../../shared/errors";
 import {
   InMemoryProjectRepository,
   makeProject,
@@ -18,6 +18,28 @@ describe("ProjectService", () => {
 
     expect(projects).toHaveLength(1);
     expect(projects[0]?.slug).toBe("publicado");
+  });
+
+  it("busca um projeto publicado pelo slug", async () => {
+    const repository = new InMemoryProjectRepository([
+      makeProject({ slug: "portfolio-de-arte", isPublished: true }),
+    ]);
+    const service = new ProjectService(repository);
+
+    const project = await service.getPublishedBySlug("portfolio-de-arte");
+
+    expect(project.slug).toBe("portfolio-de-arte");
+  });
+
+  it("não retorna rascunhos na busca pelo slug", async () => {
+    const repository = new InMemoryProjectRepository([
+      makeProject({ slug: "rascunho", isPublished: false }),
+    ]);
+    const service = new ProjectService(repository);
+
+    await expect(service.getPublishedBySlug("rascunho")).rejects.toThrow(
+      NotFoundError,
+    );
   });
 
   it("cadastra um projeto novo", async () => {

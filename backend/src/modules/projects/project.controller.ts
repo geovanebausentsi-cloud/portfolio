@@ -10,6 +10,11 @@ export class ProjectController {
     res.json(projects);
   };
 
+  getBySlug = async (req: Request<{ slug: string }>, res: Response) => {
+    const project = await this.service.getPublishedBySlug(req.params.slug);
+    res.json(project);
+  };
+
   create = async (req: Request, res: Response) => {
     const input = createProjectSchema.parse(req.body);
     const project = await this.service.create(input);

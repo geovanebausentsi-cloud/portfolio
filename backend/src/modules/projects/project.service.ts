@@ -1,5 +1,5 @@
 import type { Project } from "../../entities/Project";
-import { ConflictError } from "../../shared/errors";
+import { ConflictError, NotFoundError } from "../../shared/errors";
 import type { ProjectRepository } from "./project.repository";
 import type { CreateProjectInput } from "./project.schema";
 
@@ -8,6 +8,16 @@ export class ProjectService {
 
   listPublished(): Promise<Project[]> {
     return this.projects.findPublished();
+  }
+
+  async getPublishedBySlug(slug: string): Promise<Project> {
+    const project = await this.projects.findBySlug(slug);
+
+    if (!project || !project.isPublished) {
+      throw new NotFoundError("Projeto não encontrado.");
+    }
+
+    return project;
   }
 
   async create(input: CreateProjectInput): Promise<Project> {

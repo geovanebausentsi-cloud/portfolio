@@ -4,8 +4,10 @@ import type { CreateProjectInput } from "./project.schema";
 
 export interface ProjectRepository {
   findPublished(): Promise<Project[]>;
+  findById(id: number): Promise<Project | null>;
   findBySlug(slug: string): Promise<Project | null>;
   create(input: CreateProjectInput): Promise<Project>;
+  save(project: Project): Promise<Project>;
 }
 
 export class TypeOrmProjectRepository implements ProjectRepository {
@@ -18,12 +20,20 @@ export class TypeOrmProjectRepository implements ProjectRepository {
     });
   }
 
+  findById(id: number): Promise<Project | null> {
+    return this.repository.findOneBy({ id });
+  }
+
   findBySlug(slug: string): Promise<Project | null> {
     return this.repository.findOneBy({ slug });
   }
 
   create(input: CreateProjectInput): Promise<Project> {
     const project = this.repository.create(input);
+    return this.repository.save(project);
+  }
+
+  save(project: Project): Promise<Project> {
     return this.repository.save(project);
   }
 }

@@ -24,6 +24,10 @@ export class InMemoryProjectRepository implements ProjectRepository {
     return this.projects.filter((project) => project.isPublished);
   }
 
+  async findById(id: number): Promise<Project | null> {
+    return this.projects.find((project) => project.id === id) ?? null;
+  }
+
   async findBySlug(slug: string): Promise<Project | null> {
     return this.projects.find((project) => project.slug === slug) ?? null;
   }
@@ -31,6 +35,18 @@ export class InMemoryProjectRepository implements ProjectRepository {
   async create(input: CreateProjectInput): Promise<Project> {
     const project = makeProject({ ...input, id: this.projects.length + 1 });
     this.projects.push(project);
+    return project;
+  }
+
+  async save(project: Project): Promise<Project> {
+    const index = this.projects.findIndex((item) => item.id === project.id);
+
+    if (index >= 0) {
+      this.projects[index] = project;
+    } else {
+      this.projects.push(project);
+    }
+
     return project;
   }
 }

@@ -75,4 +75,42 @@ describe("ProjectService", () => {
       }),
     ).rejects.toThrow(ConflictError);
   });
+
+  it("edita só os campos enviados", async () => {
+    const repository = new InMemoryProjectRepository([
+      makeProject({
+        id: 1,
+        title: "Título antigo",
+        liveUrl: "https://exemplo.com",
+        isPublished: true,
+      }),
+    ]);
+    const service = new ProjectService(repository);
+
+    const project = await service.update(1, { title: "Título novo" });
+
+    expect(project.title).toBe("Título novo");
+    expect(project.liveUrl).toBe("https://exemplo.com");
+    expect(project.isPublished).toBe(true);
+  });
+
+  it("não edita projeto que não existe", async () => {
+    const service = new ProjectService(new InMemoryProjectRepository());
+
+    await expect(service.update(99, { title: "Qualquer" })).rejects.toThrow(
+      NotFoundError,
+    );
+  });
+
+  it("não deixa trocar para um slug que já existe", async () => {
+    const repository = new InMemoryProjectRepository([
+      makeProject({ id: 1, slug: "projeto-um" }),
+      makeProject({ id: 2, slug: "projeto-dois" }),
+    ]);
+    const service = new ProjectService(repository);
+
+    await expect(service.update(2, { slug: "projeto-um" })).rejects.toThrow(
+      ConflictError,
+    );
+  });
 });

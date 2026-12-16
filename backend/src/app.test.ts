@@ -103,3 +103,39 @@ describe("POST /api/projects", () => {
     expect(response.status).toBe(409);
   });
 });
+
+describe("PATCH /api/projects/:id", () => {
+  it("edita o projeto e responde 200", async () => {
+    const response = await request(app)
+      .patch("/api/projects/2")
+      .send({ title: "Rascunho editado" });
+
+    expect(response.status).toBe(200);
+    expect(response.body.title).toBe("Rascunho editado");
+    expect(response.body.slug).toBe("rascunho");
+  });
+
+  it("responde 404 quando o projeto não existe", async () => {
+    const response = await request(app)
+      .patch("/api/projects/999")
+      .send({ title: "Não existe" });
+
+    expect(response.status).toBe(404);
+  });
+
+  it("responde 400 quando o id é inválido", async () => {
+    const response = await request(app)
+      .patch("/api/projects/abc")
+      .send({ title: "Id inválido" });
+
+    expect(response.status).toBe(400);
+  });
+
+  it("responde 409 ao trocar para um slug que já existe", async () => {
+    const response = await request(app)
+      .patch("/api/projects/2")
+      .send({ slug: "portfolio-de-arte" });
+
+    expect(response.status).toBe(409);
+  });
+});

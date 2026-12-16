@@ -1,7 +1,10 @@
 import type { Project } from "../../entities/Project";
 import { ConflictError, NotFoundError } from "../../shared/errors";
 import type { ProjectRepository } from "./project.repository";
-import type { CreateProjectInput } from "./project.schema";
+import type {
+  CreateProjectInput,
+  UpdateProjectInput,
+} from "./project.schema";
 
 export class ProjectService {
   constructor(private readonly projects: ProjectRepository) {}
@@ -21,12 +24,32 @@ export class ProjectService {
   }
 
   async create(input: CreateProjectInput): Promise<Project> {
-    const existing = await this.projects.findBySlug(input.slug);
+    await this.ensureSlugIsAvailable(input.slug);
+
+    return this.projects.create(input);
+  }
+
+  async update(id: number, input: UpdateProjectInput): Promise<Project> {
+    const project = await this.projects.findById(id);
+
+    if (!project) {
+      throw new NotFoundError("Projeto não encontrado.");
+    }
+
+    if (input.slug && input.slug !== project.slug) {
+      await this.ensureSlugIsAvailable(input.slug);
+    }
+
+    Object.assign(project, input);
+
+    return this.projects.save(project);
+  }
+
+  private async ensureSlugIsAvailable(slug: string): Promise<void> {
+    const existing = await this.projects.findBySlug(slug);
 
     if (existing) {
       throw new ConflictError("Já existe um projeto com esse slug.");
     }
-
-    return this.projects.create(input);
   }
 }

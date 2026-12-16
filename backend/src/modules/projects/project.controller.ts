@@ -1,5 +1,9 @@
 import type { Request, Response } from "express";
-import { createProjectSchema } from "./project.schema";
+import {
+  createProjectSchema,
+  idParamSchema,
+  updateProjectSchema,
+} from "./project.schema";
 import type { ProjectService } from "./project.service";
 
 export class ProjectController {
@@ -19,5 +23,12 @@ export class ProjectController {
     const input = createProjectSchema.parse(req.body);
     const project = await this.service.create(input);
     res.status(201).json(project);
+  };
+
+  update = async (req: Request<{ id: string }>, res: Response) => {
+    const { id } = idParamSchema.parse(req.params);
+    const input = updateProjectSchema.parse(req.body);
+    const project = await this.service.update(id, input);
+    res.json(project);
   };
 }

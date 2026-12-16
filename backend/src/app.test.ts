@@ -47,3 +47,37 @@ describe("GET /api/projects", () => {
     expect(response.body[0].slug).toBe("portfolio-de-arte");
   });
 });
+
+describe("POST /api/projects", () => {
+  it("cadastra um projeto e responde 201", async () => {
+    const response = await request(app).post("/api/projects").send({
+      title: "Novo projeto",
+      slug: "novo-projeto",
+      description: "Descrição do novo projeto",
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.body.slug).toBe("novo-projeto");
+    expect(response.body.isPublished).toBe(false);
+  });
+
+  it("responde 400 quando os dados são inválidos", async () => {
+    const response = await request(app).post("/api/projects").send({
+      title: "Oi",
+      slug: "Slug Inválido",
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body.errors).toHaveProperty("slug");
+  });
+
+  it("responde 409 quando o slug já existe", async () => {
+    const response = await request(app).post("/api/projects").send({
+      title: "Outro portfólio",
+      slug: "portfolio-de-arte",
+      description: "Tentando repetir o slug",
+    });
+
+    expect(response.status).toBe(409);
+  });
+});

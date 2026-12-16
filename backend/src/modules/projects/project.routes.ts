@@ -7,6 +7,7 @@ export function createProjectRouter(service: ProjectService): Router {
   const controller = new ProjectController(service);
 
   router.get("/", controller.listPublished);
+  router.post("/", controller.create);
 
   return router;
 }

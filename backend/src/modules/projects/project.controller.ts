@@ -9,9 +9,20 @@ import type { ProjectService } from "./project.service";
 export class ProjectController {
   constructor(private readonly service: ProjectService) {}
 
+  listAll = async (_req: Request, res: Response) => {
+    const projects = await this.service.listAll();
+    res.json(projects);
+  };
+
   listPublished = async (_req: Request, res: Response) => {
     const projects = await this.service.listPublished();
     res.json(projects);
+  };
+
+  getById = async (req: Request<{ id: string }>, res: Response) => {
+    const { id } = idParamSchema.parse(req.params);
+    const project = await this.service.getById(id);
+    res.json(project);
   };
 
   getBySlug = async (req: Request<{ slug: string }>, res: Response) => {

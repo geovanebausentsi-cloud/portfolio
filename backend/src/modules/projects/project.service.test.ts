@@ -7,6 +7,31 @@ import {
 import { ProjectService } from "./project.service";
 
 describe("ProjectService", () => {
+  it("lista todos os projetos, do mais recente ao mais antigo", async () => {
+    const repository = new InMemoryProjectRepository([
+      makeProject({
+        id: 1,
+        slug: "antigo",
+        isPublished: true,
+        updatedAt: new Date("2026-01-01"),
+      }),
+      makeProject({
+        id: 2,
+        slug: "recente",
+        isPublished: false,
+        updatedAt: new Date("2026-06-01"),
+      }),
+    ]);
+    const service = new ProjectService(repository);
+
+    const projects = await service.listAll();
+
+    expect(projects.map((project) => project.slug)).toEqual([
+      "recente",
+      "antigo",
+    ]);
+  });
+
   it("lista apenas os projetos publicados", async () => {
     const repository = new InMemoryProjectRepository([
       makeProject({ id: 1, slug: "publicado", isPublished: true }),
@@ -18,6 +43,23 @@ describe("ProjectService", () => {
 
     expect(projects).toHaveLength(1);
     expect(projects[0]?.slug).toBe("publicado");
+  });
+
+  it("busca um projeto pelo id, mesmo sendo rascunho", async () => {
+    const repository = new InMemoryProjectRepository([
+      makeProject({ id: 7, slug: "rascunho", isPublished: false }),
+    ]);
+    const service = new ProjectService(repository);
+
+    const project = await service.getById(7);
+
+    expect(project.slug).toBe("rascunho");
+  });
+
+  it("não encontra projeto com id inexistente", async () => {
+    const service = new ProjectService(new InMemoryProjectRepository());
+
+    await expect(service.getById(99)).rejects.toThrow(NotFoundError);
   });
 
   it("busca um projeto publicado pelo slug", async () => {

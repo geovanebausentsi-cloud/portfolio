@@ -3,6 +3,7 @@ import type { Project } from "../../entities/Project";
 import type { CreateProjectInput } from "./project.schema";
 
 export interface ProjectRepository {
+  findAll(): Promise<Project[]>;
   findPublished(): Promise<Project[]>;
   findById(id: number): Promise<Project | null>;
   findBySlug(slug: string): Promise<Project | null>;
@@ -13,6 +14,10 @@ export interface ProjectRepository {
 
 export class TypeOrmProjectRepository implements ProjectRepository {
   constructor(private readonly repository: Repository<Project>) {}
+
+  findAll(): Promise<Project[]> {
+    return this.repository.find({ order: { updatedAt: "DESC" } });
+  }
 
   findPublished(): Promise<Project[]> {
     return this.repository.find({

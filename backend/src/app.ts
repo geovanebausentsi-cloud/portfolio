@@ -4,7 +4,10 @@ import helmet from "helmet";
 import { createAuthMiddleware } from "./modules/auth/auth.middleware";
 import { createAuthRouter } from "./modules/auth/auth.routes";
 import type { AuthService } from "./modules/auth/auth.service";
-import { createProjectRouter } from "./modules/projects/project.routes";
+import {
+  createAdminProjectRouter,
+  createProjectRouter,
+} from "./modules/projects/project.routes";
 import type { ProjectService } from "./modules/projects/project.service";
 import { errorHandler } from "./shared/error-handler";
 
@@ -43,6 +46,10 @@ export function createApp({
 
   app.use("/api/auth", createAuthRouter(authService, { loginAttemptsLimit }));
   app.use("/api/projects", createProjectRouter(projectService, requireAuth));
+  app.use(
+    "/api/admin/projects",
+    createAdminProjectRouter(projectService, requireAuth),
+  );
 
   app.use(errorHandler);
 

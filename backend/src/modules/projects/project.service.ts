@@ -9,8 +9,16 @@ import type {
 export class ProjectService {
   constructor(private readonly projects: ProjectRepository) {}
 
+  listAll(): Promise<Project[]> {
+    return this.projects.findAll();
+  }
+
   listPublished(): Promise<Project[]> {
     return this.projects.findPublished();
+  }
+
+  getById(id: number): Promise<Project> {
+    return this.findByIdOrFail(id);
   }
 
   async getPublishedBySlug(slug: string): Promise<Project> {

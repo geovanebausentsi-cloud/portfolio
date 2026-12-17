@@ -20,6 +20,12 @@ export function makeProject(overrides: Partial<Project> = {}): Project {
 export class InMemoryProjectRepository implements ProjectRepository {
   constructor(private readonly projects: Project[] = []) {}
 
+  async findAll(): Promise<Project[]> {
+    return [...this.projects].sort(
+      (a, b) => b.updatedAt.getTime() - a.updatedAt.getTime(),
+    );
+  }
+
   async findPublished(): Promise<Project[]> {
     return this.projects.filter((project) => project.isPublished);
   }

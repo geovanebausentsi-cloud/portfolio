@@ -17,3 +17,18 @@ export function createProjectRouter(
 
   return router;
 }
+
+export function createAdminProjectRouter(
+  service: ProjectService,
+  requireAuth: RequestHandler,
+): Router {
+  const router = Router();
+  const controller = new ProjectController(service);
+
+  router.use(requireAuth);
+
+  router.get("/", controller.listAll);
+  router.get("/:id", controller.getById);
+
+  return router;
+}

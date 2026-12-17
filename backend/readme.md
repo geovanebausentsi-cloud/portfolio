@@ -88,6 +88,32 @@ npm start
 
 A API fica disponível em `http://localhost:3333`.
 
+## Acessando o MySQL pelo terminal
+
+No PowerShell, em qualquer pasta:
+
+```powershell
+& "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" -u portfolio_app -p portfolio
+```
+
+- `-u portfolio_app`: entra com o usuário da aplicação, que só tem acesso ao banco do portfólio (o uso normal no dia a dia).
+- `-p`: pede a senha, que não aparece enquanto é digitada.
+- `portfolio` no final: já abre direto nesse banco.
+
+Quando aparecer `mysql>`, a conexão está aberta. Para sair, digite `EXIT;`.
+
+Para tarefas de administrador (criar usuários, mudar permissões), entre com o `root`:
+
+```powershell
+& "C:\Program Files\MySQL\MySQL Server 9.7\bin\mysql.exe" -u root -p
+```
+
+Se aparecer o erro `Can't connect to MySQL server on 'localhost:3306'`, o serviço do MySQL está desligado. Para ligá-lo, em um PowerShell como administrador:
+
+```powershell
+net start MySQL97
+```
+
 ## Scripts
 
 | Comando | O que faz |
@@ -113,6 +139,8 @@ A API fica disponível em `http://localhost:3333`.
 | POST | `/api/projects` | autenticado | Cadastra um projeto |
 | PATCH | `/api/projects/:id` | autenticado | Edita um projeto |
 | DELETE | `/api/projects/:id` | autenticado | Apaga um projeto |
+| GET | `/api/admin/projects` | autenticado | Lista todos os projetos, inclusive rascunhos |
+| GET | `/api/admin/projects/:id` | autenticado | Busca qualquer projeto pelo id |
 
 Rotas autenticadas exigem o cabeçalho `Authorization: Bearer <token>`.
 
@@ -170,25 +198,37 @@ $headers = @{ Authorization = "Bearer $($login.token)" }
 $login
 ```
 
-**2. Cadastrar** um projeto como rascunho (anote o `id` da resposta):
+**2. Listar todos os projetos**, inclusive rascunhos:
+
+```powershell
+Invoke-RestMethod -Uri http://localhost:3333/api/admin/projects -Headers $headers
+```
+
+**3. Cadastrar** um projeto como rascunho (anote o `id` da resposta):
 
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://localhost:3333/api/projects -Headers $headers -ContentType "application/json; charset=utf-8" -Body '{"title":"Projeto de teste","slug":"projeto-de-teste","description":"Projeto criado para testar a API"}'
 ```
 
-**3. Editar** (troque `<id>` pelo id do projeto), publicando o projeto:
+**4. Buscar** o projeto pelo id (troque `<id>` pelo id do projeto):
+
+```powershell
+Invoke-RestMethod -Uri http://localhost:3333/api/admin/projects/<id> -Headers $headers
+```
+
+**5. Editar**, publicando o projeto:
 
 ```powershell
 Invoke-RestMethod -Method Patch -Uri http://localhost:3333/api/projects/<id> -Headers $headers -ContentType "application/json; charset=utf-8" -Body '{"isPublished":true}'
 ```
 
-**4. Apagar:**
+**6. Apagar:**
 
 ```powershell
 Invoke-RestMethod -Method Delete -Uri http://localhost:3333/api/projects/<id> -Headers $headers
 ```
 
-**5. Logout e limpeza das variáveis:**
+**7. Logout e limpeza das variáveis:**
 
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://localhost:3333/api/auth/logout -Headers $headers

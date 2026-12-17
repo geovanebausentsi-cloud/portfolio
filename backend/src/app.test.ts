@@ -207,6 +207,42 @@ describe("GET /api/projects/:slug", () => {
   });
 });
 
+describe("GET /api/admin/projects", () => {
+  it("responde 401 sem token", async () => {
+    const response = await request(app).get("/api/admin/projects");
+
+    expect(response.status).toBe(401);
+  });
+
+  it("lista todos os projetos, inclusive rascunhos", async () => {
+    const response = await request(app).get("/api/admin/projects").set(auth());
+    const slugs = response.body.map((project: { slug: string }) => project.slug);
+
+    expect(response.status).toBe(200);
+    expect(slugs).toContain("portfolio-de-arte");
+    expect(slugs).toContain("rascunho");
+  });
+});
+
+describe("GET /api/admin/projects/:id", () => {
+  it("retorna um rascunho pelo id", async () => {
+    const response = await request(app)
+      .get("/api/admin/projects/2")
+      .set(auth());
+
+    expect(response.status).toBe(200);
+    expect(response.body.slug).toBe("rascunho");
+  });
+
+  it("responde 404 quando o projeto não existe", async () => {
+    const response = await request(app)
+      .get("/api/admin/projects/999")
+      .set(auth());
+
+    expect(response.status).toBe(404);
+  });
+});
+
 describe("POST /api/projects", () => {
   it("responde 401 sem token", async () => {
     const response = await request(app).post("/api/projects").send({

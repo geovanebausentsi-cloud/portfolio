@@ -1,7 +1,9 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api";
+import { PROJECTS_TAG } from "@/lib/projects";
 import { requireSessionToken } from "@/lib/session";
 import { slugify } from "@/lib/slugify";
 import type { Project } from "@/lib/types";
@@ -89,6 +91,8 @@ async function saveProject(
     return { values, message: "Não foi possível salvar agora. Tente novamente." };
   }
 
+  // Limpa o cache público: a mudança aparece no site na hora.
+  updateTag(PROJECTS_TAG);
   redirect("/admin/projetos");
 }
 
@@ -146,5 +150,7 @@ export async function deleteProject(id: number): Promise<void> {
     }
   }
 
+  // Limpa o cache público: o projeto some do site na hora.
+  updateTag(PROJECTS_TAG);
   redirect("/admin/projetos");
 }

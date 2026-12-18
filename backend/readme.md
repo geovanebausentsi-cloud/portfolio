@@ -1,13 +1,12 @@
-# Portfólio
+# Portfólio — Back-end
 
-Site de portfólio pessoal com navegação inspirada nos menus do PlayStation 2, para exibir projetos e criações.
+API do portfólio: cadastro de projetos, autenticação do administrador e acesso ao banco de dados.
 
 ## Stack
 
-| Camada | Tecnologias |
+| Área | Tecnologias |
 |---|---|
-| Front-end | Next.js, React, TypeScript *(em desenvolvimento)* |
-| Back-end | Node.js 26, Express 5, TypeScript 7 |
+| Runtime e servidor | Node.js 26, Express 5, TypeScript 7 |
 | Banco de dados | MySQL 9.7 LTS, TypeORM |
 | Validação | Zod |
 | Testes | Jest, Supertest |
@@ -15,21 +14,22 @@ Site de portfólio pessoal com navegação inspirada nos menus do PlayStation 2,
 ## Estrutura
 
 ```
-portfolio/
-└── backend/
-    └── src/
-        ├── config/        # leitura e validação das variáveis de ambiente
-        ├── database/      # conexão e migrations
-        ├── entities/      # tabelas do banco (TypeORM)
-        ├── modules/       # funcionalidades (auth, projects)
-        ├── scripts/       # comandos de terminal (criar admin)
-        ├── shared/        # erros, senhas, tokens
-        └── test-utils/    # repositórios em memória para os testes
+backend/
+└── src/
+    ├── config/        # leitura e validação das variáveis de ambiente
+    ├── database/      # conexão e migrations
+    ├── entities/      # tabelas do banco (TypeORM)
+    ├── modules/       # funcionalidades (auth, projects)
+    ├── scripts/       # comandos de terminal (criar admin)
+    ├── shared/        # erros, senhas, tokens
+    └── test-utils/    # repositórios em memória para os testes
 ```
 
 Cada módulo segue a mesma divisão em camadas: **rotas → controller → service → repository**.
 
-## Como rodar o back-end
+## Como rodar
+
+Todos os comandos abaixo são executados dentro da pasta `backend`.
 
 ### Pré-requisitos
 
@@ -39,7 +39,6 @@ Cada módulo segue a mesma divisão em camadas: **rotas → controller → servi
 ### 1. Instalar as dependências
 
 ```bash
-cd backend
 npm install
 ```
 

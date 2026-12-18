@@ -9,10 +9,18 @@ export const PROJECTS_TAG = "projects";
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SLUG_MAX_LENGTH = 200;
 
+/**
+ * stale: 30 s     → tempo máximo que o NAVEGADOR usa a página guardada (mínimo do Next).
+ * revalidate: 1 h → o servidor atualiza em segundo plano.
+ * expire: 1 dia   → depois disso sem visitas, busca de novo antes de responder.
+ * Ao salvar no admin, o updateTag limpa o cache do servidor na hora.
+ */
+const PROJECTS_CACHE = { stale: 30, revalidate: 3600, expire: 86400 };
+
 export async function getPublishedProjects(): Promise<Project[]> {
   "use cache";
   cacheTag(PROJECTS_TAG);
-  cacheLife("hours");
+  cacheLife(PROJECTS_CACHE);
 
   return apiFetch<Project[]>("/api/projects");
 }
@@ -29,7 +37,7 @@ export async function getPublishedProject(slug: string): Promise<Project | null>
 async function fetchPublishedProject(slug: string): Promise<Project | null> {
   "use cache";
   cacheTag(PROJECTS_TAG);
-  cacheLife("hours");
+  cacheLife(PROJECTS_CACHE);
 
   try {
     return await apiFetch<Project>(`/api/projects/${slug}`);

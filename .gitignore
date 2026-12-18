@@ -31,3 +31,7 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Modelos 3D originais (pesados). Só a versão otimizada vai pro Git,
+# em frontend/public/models.
+modelos-originais/

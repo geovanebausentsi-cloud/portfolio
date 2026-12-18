@@ -1,11 +1,16 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { pressedKey } from "@/lib/keyboard";
+import { getProjectMedia } from "@/lib/project-media";
 import { playSound } from "@/lib/sound";
 import type { Project } from "@/lib/types";
 import { useGamepad } from "@/lib/use-gamepad";
+
+// three.js só é baixado quando um modelo 3D aparece na tela.
+const ProjectModelViewer = dynamic(() => import("./project-model-viewer"), { ssr: false });
 
 interface ProjectsMenuProps {
   projects: Project[];
@@ -54,6 +59,8 @@ export function ProjectsMenu({ projects }: ProjectsMenuProps) {
 
   if (!current) return null;
 
+  const media = getProjectMedia(current.slug);
+
   return (
     <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-16">
       <nav aria-label="Lista de projetos">
@@ -99,6 +106,18 @@ export function ProjectsMenu({ projects }: ProjectsMenuProps) {
       </nav>
 
       <aside aria-live="polite" className="border-l border-sky-400/60 pl-6">
+        {media.modelUrl && (
+          <div className="mb-6">
+            {/* key: troca de projeto = visualizador novo, e o anterior libera a memória. */}
+            <ProjectModelViewer
+              key={current.id}
+              modelUrl={media.modelUrl}
+              posterUrl={media.posterUrl}
+              label={`Modelo 3D do projeto ${current.title}`}
+            />
+          </div>
+        )}
+
         <h2 className="font-display text-sm uppercase tracking-[0.25em] text-sky-300/80">
           {current.title}
         </h2>

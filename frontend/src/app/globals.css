@@ -14,6 +14,11 @@ html {
   background-color: var(--color-fundo);
 }
 
+/* Abertura já vista: esconde antes mesmo do React carregar. */
+html[data-intro-vista] .intro-screen {
+  display: none;
+}
+
 @keyframes drift {
   0% {
     transform: translateY(0) rotate(0deg);
@@ -42,8 +47,53 @@ html {
   }
 }
 
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes intro-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
 .menu-glow {
   background: radial-gradient(ellipse at bottom, rgb(11 63 168 / 0.75) 0%, transparent 70%);
+}
+
+.intro-glow {
+  background: radial-gradient(ellipse at center, rgb(11 63 168 / 0.35) 0%, transparent 60%);
 }
 
 .menu-particle {
@@ -76,8 +126,32 @@ html {
   animation: glow 2.4s ease-in-out infinite;
 }
 
+/* Sequência da abertura (~2,5 s). */
+.intro-name {
+  animation: intro-in 1.2s ease-out both;
+}
+
+.intro-line {
+  transform-origin: center;
+  animation: intro-line 0.8s ease-out 0.9s both;
+}
+
+.intro-sub {
+  animation: fade-in 0.6s ease-out 1.3s both;
+}
+
+.intro-prompt {
+  animation:
+    fade-in 0.6s ease-out 1.9s both,
+    blink 1.6s ease-in-out 2.5s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .menu-particle {
+  .menu-particle,
+  .intro-name,
+  .intro-line,
+  .intro-sub,
+  .intro-prompt {
     animation: none;
   }
 

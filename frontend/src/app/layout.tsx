@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Orbitron } from "next/font/google";
+import Script from "next/script";
+import { SoundToggle } from "@/components/sound-toggle";
+import { INTRO_BOOT_SCRIPT } from "@/lib/intro";
 import "./globals.css";
 
 const geist = Geist({
@@ -26,9 +29,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className={`${geist.variable} ${orbitron.variable}`}>
+    // suppressHydrationWarning: o script abaixo pode adicionar um atributo ao <html> antes do React.
+    <html
+      lang="pt-BR"
+      className={`${geist.variable} ${orbitron.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <Script id="intro-flag" strategy="beforeInteractive">
+          {INTRO_BOOT_SCRIPT}
+        </Script>
+      </head>
       <body className="min-h-screen bg-fundo font-sans text-slate-100 antialiased">
         {children}
+        <SoundToggle />
       </body>
     </html>
   );

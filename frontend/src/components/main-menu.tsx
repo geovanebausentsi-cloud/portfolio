@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { MenuItem } from "@/lib/menu";
+import { playSound } from "@/lib/sound";
 import { useGamepad } from "@/lib/use-gamepad";
+import { useIntroDone } from "@/lib/use-intro-done";
 
 interface MainMenuProps {
   items: MenuItem[];
@@ -12,15 +14,41 @@ interface MainMenuProps {
 export function MainMenu({ items }: MainMenuProps) {
   const [selected, setSelected] = useState(0);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const introDone = useIntroDone();
 
-  const selectPrevious = () =>
+  const selectPrevious = () => {
+    playSound("move");
     setSelected((current) => (current - 1 + items.length) % items.length);
-  const selectNext = () => setSelected((current) => (current + 1) % items.length);
+  };
 
-  useGamepad({
-    up: selectPrevious,
-    down: selectNext,
-    confirm: () => linkRefs.current[selected]?.click(),
+  const selectNext = () => {
+    playSound("move");
+    setSelected((current) => (current + 1) % items.length);
+  };
+
+  // Enquanto a abertura está na tela, o controle não mexe no menu.
+  useGamepad(
+    introDone
+      ? {
+          up: selectPrevious,
+          down: selectNext,
+          confirm: () => linkRefs.current[selected]?.click(),
+        }
+      : {},
+  );
+
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    const key = event.key.toLowerCase();
+
+    if (key === "arrowdown" || key === "s") {
+      event.preventDefault();
+      selectNext();
+    }
+
+    if (key === "arrowup" || key === "w") {
+      event.preventDefault();
+      selectPrevious();
+    }
   });
 
   useEffect(() => {
@@ -28,23 +56,10 @@ export function MainMenu({ items }: MainMenuProps) {
   }, [selected]);
 
   useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      const key = event.key.toLowerCase();
-
-      if (key === "arrowdown" || key === "s") {
-        event.preventDefault();
-        setSelected((current) => (current + 1) % items.length);
-      }
-
-      if (key === "arrowup" || key === "w") {
-        event.preventDefault();
-        setSelected((current) => (current - 1 + items.length) % items.length);
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [items.length]);
+    const handler = (event: KeyboardEvent) => onKeyDown(event);
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
 
   return (
     <nav aria-label="Menu principal" className="flex flex-col gap-8 md:gap-10">
@@ -59,7 +74,12 @@ export function MainMenu({ items }: MainMenuProps) {
                 ref={(element) => {
                   linkRefs.current[index] = element;
                 }}
-                onMouseEnter={() => setSelected(index)}
+                onClick={() => playSound("confirm")}
+                onMouseEnter={() => {
+                  if (index === selected) return;
+                  playSound("move");
+                  setSelected(index);
+                }}
                 onFocus={() => setSelected(index)}
                 aria-current={isSelected ? "true" : undefined}
                 className={`flex items-center gap-3 font-display text-lg uppercase tracking-[0.12em] outline-none transition-opacity sm:text-2xl md:gap-4 md:text-4xl md:tracking-[0.2em] ${

@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
+import { playSound } from "@/lib/sound";
 import { useGamepad } from "@/lib/use-gamepad";
 
 interface BackOnEscapeProps {
@@ -12,21 +13,25 @@ interface BackOnEscapeProps {
 export function BackOnEscape({ href = "/" }: BackOnEscapeProps) {
   const router = useRouter();
 
-  useGamepad({
-    back: () => router.push(href),
+  const goBack = () => {
+    playSound("back");
+    router.push(href);
+  };
+
+  useGamepad({ back: goBack });
+
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      goBack();
+    }
   });
 
   useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        router.push(href);
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [router, href]);
+    const handler = (event: KeyboardEvent) => onKeyDown(event);
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
 
   return null;
 }

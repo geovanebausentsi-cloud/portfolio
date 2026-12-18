@@ -49,6 +49,7 @@ export function useGamepad(handlers: GamepadHandlers) {
 
     // Momento em que cada ação segurada pode disparar de novo.
     const nextFire = new Map<GamepadAction, number>();
+    // false = botões já apertados ao abrir a tela são ignorados (ex.: o A que abriu a página).
     let primed = false;
     let frame = 0;
 
@@ -63,7 +64,6 @@ export function useGamepad(handlers: GamepadHandlers) {
           continue;
         }
 
-        // Botão já segurado ao abrir a página (ex.: veio de outra tela) não dispara.
         if (!primed) {
           nextFire.set(action, Infinity);
           continue;
@@ -88,11 +88,17 @@ export function useGamepad(handlers: GamepadHandlers) {
       if (!frame) frame = requestAnimationFrame(poll);
     };
 
-    window.addEventListener("gamepadconnected", start);
+    // O controle "acordou" com um botão: esse aperto é intencional e deve contar.
+    const onConnect = () => {
+      primed = true;
+      start();
+    };
+
+    window.addEventListener("gamepadconnected", onConnect);
     start(); // caso o controle já esteja conectado
 
     return () => {
-      window.removeEventListener("gamepadconnected", start);
+      window.removeEventListener("gamepadconnected", onConnect);
       cancelAnimationFrame(frame);
     };
   }, []);

@@ -2,6 +2,7 @@ import { IntroScreen } from "@/components/intro-screen";
 import { MainMenu } from "@/components/main-menu";
 import { MenuBackground } from "@/components/menu-background";
 import { ParallaxController } from "@/components/parallax-controller";
+import { SoundToggle } from "@/components/sound-toggle";
 import { MENU_ITEMS } from "@/lib/menu";
 
 export default function HomePage() {
@@ -9,6 +10,7 @@ export default function HomePage() {
     <main className="relative isolate flex min-h-screen flex-col justify-center px-6 py-12 sm:px-8 md:px-24 md:py-16">
       <ParallaxController />
       <MenuBackground />
+      <SoundToggle />
       <IntroScreen />
 
       <header className="mb-10 md:mb-14">

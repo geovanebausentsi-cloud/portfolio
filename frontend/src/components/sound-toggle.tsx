@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { pressedKey } from "@/lib/keyboard";
 import { isSoundEnabled, subscribeSound, toggleSound } from "@/lib/sound";
 
 function getServerSnapshot() {
@@ -12,7 +13,7 @@ export function SoundToggle() {
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key.toLowerCase() !== "m" || event.repeat) return;
+      if (pressedKey(event) !== "m" || event.repeat) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       // Não atrapalhar quem estiver digitando num formulário.
       if (

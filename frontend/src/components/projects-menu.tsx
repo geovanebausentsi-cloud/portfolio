@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { pressedKey } from "@/lib/keyboard";
 import { playSound } from "@/lib/sound";
 import type { Project } from "@/lib/types";
 import { useGamepad } from "@/lib/use-gamepad";
@@ -28,7 +29,7 @@ export function ProjectsMenu({ projects }: ProjectsMenuProps) {
   });
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    const key = event.key.toLowerCase();
+    const key = pressedKey(event);
 
     if (key === "arrowdown" || key === "s") {
       event.preventDefault();

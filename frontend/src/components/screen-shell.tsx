@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { BackOnEscape } from "./back-on-escape";
 import { MenuBackground } from "./menu-background";
 import { ParallaxController } from "./parallax-controller";
+import { SoundToggle } from "./sound-toggle";
 
 interface ScreenShellProps {
   title: string;
@@ -22,6 +23,7 @@ export function ScreenShell({
     <main className="relative isolate min-h-screen px-6 py-16 sm:px-8 md:px-24">
       <ParallaxController />
       <MenuBackground />
+      <SoundToggle />
       <BackOnEscape href={backHref} />
 
       <Link

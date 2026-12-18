@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   agentRules: false,
+  allowedDevOrigins: ["192.168.1.2"],
   experimental: {
     agentUpgrade: false,
   },

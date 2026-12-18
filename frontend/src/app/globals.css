@@ -1,26 +1,88 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-orbitron), ui-sans-serif, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --color-fundo: #010205;
+}
+
+/* Evita a faixa de outra cor atrás das barras do navegador no celular. */
+html {
+  background-color: var(--color-fundo);
+}
+
+@keyframes drift {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.6;
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-110vh) rotate(180deg);
+    opacity: 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* filter em vez de text-shadow: text-shadow fica por cima de texto com gradiente. */
+@keyframes glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgb(79 195 255 / 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgb(79 195 255 / 0.9));
+  }
+}
+
+.menu-glow {
+  background: radial-gradient(ellipse at bottom, rgb(11 63 168 / 0.75) 0%, transparent 70%);
+}
+
+.menu-particle {
+  position: absolute;
+  bottom: -40px;
+  border: 1px solid rgb(125 211 252 / 0.35);
+  background: rgb(56 189 248 / 0.08);
+  animation-name: drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Texto cromado (itens não selecionados). */
+.text-chrome {
+  background-image: linear-gradient(180deg, #f8fbff 0%, #c9d6e3 50%, #8fa3b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Texto azul elétrico (item selecionado). */
+.text-electric {
+  background-image: linear-gradient(180deg, #e6f8ff 0%, #4fc3ff 50%, #1e6fff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glow-pulse {
+  animation: glow 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-particle {
+    animation: none;
+  }
+
+  .glow-pulse {
+    animation: none;
+    filter: drop-shadow(0 0 10px rgb(79 195 255 / 0.7));
+  }
 }

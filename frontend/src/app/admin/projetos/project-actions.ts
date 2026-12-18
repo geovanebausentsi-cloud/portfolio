@@ -51,6 +51,10 @@ function extractFieldErrors(body: unknown): ProjectFormErrors {
   return {};
 }
 
+function isValidId(id: number): boolean {
+  return Number.isInteger(id) && id > 0;
+}
+
 async function saveProject(
   values: ProjectFormValues,
   send: (token: string) => Promise<Project>,
@@ -110,7 +114,7 @@ export async function updateProject(
 ): Promise<ProjectFormState> {
   const values = readValues(formData);
 
-  if (!Number.isInteger(id) || id <= 0) {
+  if (!isValidId(id)) {
     return { values, message: "Projeto inválido." };
   }
 
@@ -121,4 +125,26 @@ export async function updateProject(
       body: toPayload(values),
     }),
   );
+}
+
+export async function deleteProject(id: number): Promise<void> {
+  if (!isValidId(id)) {
+    redirect("/admin/projetos");
+  }
+
+  const token = await requireSessionToken();
+
+  try {
+    await apiFetch<void>(`/api/projects/${id}`, { method: "DELETE", token });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      redirect("/admin/login");
+    }
+
+    if (!(error instanceof ApiError && error.status === 404)) {
+      throw error;
+    }
+  }
+
+  redirect("/admin/projetos");
 }

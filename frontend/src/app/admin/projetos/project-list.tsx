@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api";
 import { requireSessionToken } from "@/lib/session";
@@ -33,7 +34,8 @@ export async function ProjectList() {
         <tr>
           <th className="py-2 pr-6">Título</th>
           <th className="py-2 pr-6">Status</th>
-          <th className="py-2">Atualizado em</th>
+          <th className="py-2 pr-6">Atualizado em</th>
+          <th className="py-2">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -43,8 +45,16 @@ export async function ProjectList() {
             <td className="py-2 pr-6">
               {project.isPublished ? "Publicado" : "Rascunho"}
             </td>
-            <td className="py-2">
+            <td className="py-2 pr-6">
               {dateFormatter.format(new Date(project.updatedAt))}
+            </td>
+            <td className="py-2">
+              <Link
+                href={`/admin/projetos/${project.id}`}
+                className="text-blue-400 hover:underline"
+              >
+                Editar
+              </Link>
             </td>
           </tr>
         ))}
